@@ -39,7 +39,7 @@ F1, precision and recall at the threshold that gives the best F1 on validate.
 **Models compared.**
 
 | Model | Why it was included |
-|---|---|
+|-------------------------|---------------------------------------------------------------------------|
 | Constant rate | Lower bound: predicts the training positive rate for every reading |
 | "Empty now" baseline | Persistence: predicts empty at t+30 if the station is empty now. Any model must beat this to be useful |
 | Lookup baseline | P(empty at t+30 given the current bike count), estimated from train. A calibrated version of persistence |
@@ -63,7 +63,7 @@ scores slightly optimistic; the untouched test score in section 5 measures this.
 rows.
 
 | Model | Hyperparameters and range | Strategy |
-|---|---|---|
+|------------------|-----------------------------------------------|-----------------------------------|
 | Logistic regression | C: 0.01, 0.1, 1, 10 | Grid search: 4 fits of about 8 seconds each, so every value can be tried |
 | LightGBM | learning rate 0.02–0.3 (log scale); leaves 15–255 (log); minimum rows per leaf 20–1,000 (log); feature fraction 0.5–1.0; bagging fraction 0.5–1.0; L2 penalty 0.001–10 (log); rounds set by early stopping (patience 50, maximum 2,000) | Bayesian optimisation with Optuna's TPE sampler, 40 trials. Six settings make a grid too large (3 values each would be 729 fits); TPE uses earlier trials to choose the next one |
 | MLP | Not tuned: two hidden layers (64, 32), L2 penalty 0.0001, batch size 1,024, early stopping | None: one configuration, as a check |
@@ -71,7 +71,7 @@ rows.
 **Results.**
 
 | Model | Best setting | Validate average precision | Validate log loss |
-|---|---|---|---|
+|----------------------|--------------------------------------|--------------------|--------------------|
 | Logistic regression | C = 0.1 | 0.7612 | 0.1254 |
 | LightGBM | Trial 29 (Optuna numbers trials from 0) | 0.8802 | 0.0879 |
 
@@ -97,11 +97,18 @@ in the experiment `dublinbikes-empty-t30`.
 - **Lineage tags on each run:** git commit, data version (`e57992970881`, the SHA256 prefix of
   `datasets/processed.manifest.json`, which lists every Parquet shard with its MD5 and Cloud Storage
   generation), seed, Python, scikit-learn and LightGBM versions, CPU, cores, RAM and "CPU only".
+  The training runs carry the tag `d3d8349-dirty`: they ran from uncommitted code on top of commit
+  `d3d8349`. That code was committed unchanged straight afterwards as `b2e3ae4`; the compute runs
+  (section 6) carry `b2e3ae4`.
 - **Artifacts:** `config/train.yaml` (all search spaces and sample sizes), the Optuna history plot, the
   feature importance plot and the final LightGBM model.
 - **Model registry:** the final model is registered as `dublinbikes-empty-t30` and given the alias
   `candidate`. The model version is tagged with its F1 threshold, data version, git commit and validate
   average precision. Milestone 4's inference service will load the model by this alias.
+
+![MLflow: the training runs with validate metrics and data version (51 runs; searches collapsed)](images/m3/mlflow_runs.png)
+
+![MLflow model registry: version 1 with alias candidate and its tags](images/m3/mlflow_registry.png)
 
 Because the MLflow store is local, the results are also exported to the repository:
 `results/model_comparison.csv`, `results/lr_grid.csv`, `results/lgbm_optuna_trials.csv`,
@@ -112,11 +119,108 @@ Docker and Kubernetes are not used yet: there is no service to deploy until Mile
 
 ## 5. Analysis and conclusions
 
-*To be completed in step 2.*
+**Validate results** (January to March 2026, 1,260,240 readings, 8.96% empty at t+30), from
+`results/model_comparison.csv`. F1 is at each model's F1-best threshold on validate.
+
+| Model (training rows) | Average precision | Log loss | ROC-AUC | F1 | Fit time |
+|----------------------------------|-------------|-----------|-----------|-----------|-----------|
+| LightGBM (9,330,011, full train) | **0.8828** | **0.0866** | **0.9849** | **0.7944** | 226 s |
+| LightGBM (1,000,000 sample) | 0.8802 | 0.0879 | 0.9843 | 0.7919 | 42 s |
+| MLP (500,000 sample) | 0.8669 | 0.0928 | 0.9827 | 0.7825 | 22 s |
+| Logistic regression (1,000,000 sample) | 0.7612 | 0.1254 | 0.9713 | 0.7625 | 7 s |
+| Lookup baseline (9,330,011) | 0.7130 | 0.1134 | 0.9689 | 0.7827 | – |
+| "Empty now" baseline | 0.6323 | 0.6259 | 0.8798 | 0.7827 | – |
+| Constant rate | 0.0896 | 0.3027 | 0.5000 | 0.1644 | – |
+
+At its F1-best threshold (0.414) the selected LightGBM model has precision 0.798 and recall 0.791; the
+"empty now" baseline has precision 0.785 and recall 0.781. The full table, including the Brier score,
+precision, recall and prediction time, is in `results/model_comparison.csv`.
+
+![Precision-recall curves on validate](images/m3/pr_curves_validate.png)
+
+**Observations.**
+
+1. **The current reading is a strong baseline.** Predicting "empty in 30 minutes if empty now" already
+   gives F1 0.783. Most stations that are empty stay empty for the next half hour.
+2. **LightGBM is the best model on average precision, ROC-AUC, log loss, Brier score and F1** (the MLP
+   has slightly higher recall at its own threshold), but its gain is not even across thresholds. At the
+   F1-best threshold it improves F1 only from 0.783 to 0.794. The larger gain is in ranking: average
+   precision rises from 0.713 (lookup baseline) to 0.883. The precision-recall curves show where: LightGBM
+   keeps precision at or above 0.9 up to 61% recall, while the lookup baseline never reaches 0.9, so the
+   model's most confident "will be empty" predictions are reliable. At 90% recall its precision is 0.658
+   against 0.533 for the lookup baseline. At 78% recall, where the "empty now" rule sits, the gain is small
+   (precision 0.809 against 0.785).
+3. **Logistic regression is worse than the lookup baseline** on log loss (0.125 against 0.113) and F1,
+   although its average precision is higher. Its most confident predictions are less precise than its
+   middle range (the dip at the left of its curve): the probability of becoming empty changes sharply in
+   the last few bikes, which a linear model on scaled counts cannot represent.
+4. **The MLP comes close to LightGBM** (average precision 0.867 against 0.880 on similar sample sizes),
+   which shows the gain comes from modelling non-linear effects rather than from the tree method itself.
+   It was not tuned, so the gap may narrow with tuning, but LightGBM needs no scaling or imputation and
+   was the stronger model without tuning effort.
+5. **More data helps only a little.** Refitting LightGBM on all 9.3M rows instead of 1M raises average
+   precision from 0.8802 to 0.8828 and costs 5.4 times the training time (226 s against 42 s).
+6. **What the model uses.** By share of total gain, the current bike count accounts for 58%, occupancy
+   14%, the reading 5 minutes earlier 6%, the 1-hour mean 4%, the hour of day 4% and the station 4%. The
+   model is mostly refining the current reading with the recent trend, the time of day and the station.
+
+![LightGBM feature importance](images/m3/feature_importance.png)
+
+**Decision.** The LightGBM model trained on all 9.3M rows is selected: it has the best validate average
+precision (the selection metric), log loss and F1, it trains in under 4 minutes, and it predicts 1.26M readings in about 20 seconds (about 16
+microseconds per reading), which is fast enough for the inference service in Milestone 4. It is
+registered in MLflow as `dublinbikes-empty-t30` version 1 with alias `candidate`, with decision
+threshold 0.414 (the F1-best threshold on validate).
 
 ## 6. Compute architecture
 
-*To be completed in step 2.*
+All training ran on the CPU of a laptop: an Apple M2 with 8 cores (4 performance and 4 efficiency cores)
+and 16 GB of memory. No GPU was used.
+
+**Why a CPU is sufficient.**
+
+- **The data fits in memory.** The training split is 1.9 GB as a pandas DataFrame, loaded once from
+  Parquet in under 3 seconds. Peak memory of the timing script, which holds the whole training split,
+  was 5.0 GB at 1M rows and 6.2 GB at 9.3M rows, well under 16 GB. There is no data-loading bottleneck
+  of the kind the HPC lecture describes, because nothing is streamed during training.
+- **The workloads are short.** The full LightGBM search (40 trials on 1M rows) took 1,630 seconds
+  (27 minutes; median trial 35 seconds). The final model on all 9.3M rows took 226 seconds. Logistic
+  regression fits took about 8 seconds and the MLP 22 seconds.
+- **The models do not benefit from a GPU here.** scikit-learn's logistic regression and MLP run on CPU
+  only. LightGBM has a GPU build, but this machine has no CUDA GPU, and with training under 4 minutes there
+  is little to gain from the setup cost. A distributed or multi-GPU setup would add communication and
+  cost with nothing to speed up.
+
+**Measurements** (`src/09-c-compute.py`, `results/compute_timing.csv`). LightGBM with the chosen settings
+and a fixed 300 rounds, so every run does the same work:
+
+| Experiment | Setting | Fit time | Speed-up |
+|----------------------------------|----------------------------|-------------------|-------------------|
+| Threads (1M rows) | 1 thread | 21.7 s | 1.00× |
+| | 2 threads | 13.2 s | 1.64× |
+| | 4 threads | 9.4 s | 2.30× |
+| | 8 threads | 11.1 s | 1.96× |
+| Rows (8 threads) | 250,000 | 6.4 s | |
+| | 1,000,000 | 10.9 s | |
+| | 4,000,000 | 33.1 s | |
+| | 9,330,011 | 56.8 s | |
+
+![Training time against threads and rows](images/m3/compute_timing.png)
+
+**Observations.**
+
+1. **8 threads is slower than 4 on this machine.** Because this was unexpected, the 4- and 8-thread runs
+   were repeated three more times: 4 threads took 9.1 to 9.6 seconds and 8 threads 11.0 to 12.0 seconds.
+   The M2 has 4 performance and 4 efficiency cores; with 8 threads the performance cores likely wait for
+   the slower efficiency cores at each synchronisation step. The training runs in this milestone used 8
+   threads, so they would have taken about 15 to 20% less time with 4. Future runs should set 4 threads.
+2. **Parallel speed-up is far from ideal.** Even at 4 threads the speed-up is 2.3×, not 4×. Each boosting
+   round has serial parts (computing gradients, choosing the split), and threads must synchronise.
+3. **Time grows more slowly than the data.** 9.3 times more rows took 5.2 times longer (56.8 s against
+   10.9 s), because LightGBM bins each feature into histograms once and then works on the bins.
+4. **Better use of the cores.** Since one training run cannot use all 8 cores well, the Optuna search
+   could run two trials at a time with 4 threads each. This was not done, because 27 minutes was
+   acceptable, but it is the obvious next step if the search grows.
 
 ## 7. Reproducibility
 

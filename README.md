@@ -35,9 +35,17 @@ Deactivate with `deactivate` when done. `.venv/` is gitignored.
   - [`src/06-shard.py`](src/06-shard.py) — plan one shard per split per month
   - [`src/07-store.py`](src/07-store.py) — export each shard as Parquet to Cloud Storage and check it reads back
   - [`src/08-eda.py`](src/08-eda.py) — exploratory data analysis on the feature table (distributions, diurnal pattern, station variation, missingness); writes plots to `images/eda/`
+  - [`src/09-a-fetch.py`](src/09-a-fetch.py) — download the Parquet shards, check their MD5 and write the data manifest
+  - [`src/09-b-train.py`](src/09-b-train.py) — train and compare models, track them in MLflow, register the chosen model
+  - [`src/09-c-compute.py`](src/09-c-compute.py) — measure training time against threads and rows
+  - [`src/model_lib.py`](src/model_lib.py) — features, metrics and run tags shared by the training scripts
+  - [`src/make-report.sh`](src/make-report.sh) — build MILESTONE3.docx from MILESTONE3.md
   - [`src/logs.py`](src/logs.py) — shared logging helper, imported by the scripts above
 - `datasets/` — downloaded and processed data (gitignored)
-- `images/` — screenshots referenced markdown files.
+- `config/train.yaml` — search spaces, sample sizes, seed and MLflow names for model training
+- `results/` — experiment results exported from MLflow (committed)
+- `images/` — screenshots and plots referenced by the markdown files.
+- `mlflow.db` — local MLflow tracking store (gitignored); browse with `mlflow ui --backend-store-uri sqlite:///mlflow.db`
 - `logs/` — operator and failure logs written by the scripts (gitignored)
 
 ## Milestone write-ups
