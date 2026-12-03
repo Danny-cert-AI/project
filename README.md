@@ -39,6 +39,7 @@ Deactivate with `deactivate` when done. `.venv/` is gitignored.
   - [`src/09-b-train.py`](src/09-b-train.py) — train and compare models, track them in MLflow, register the chosen model
   - [`src/09-c-compute.py`](src/09-c-compute.py) — measure training time against threads and rows
   - [`src/10-evaluate.py`](src/10-evaluate.py) — score the registered model on test once, then error analysis on validate
+  - [`src/11-profile.py`](src/11-profile.py) — profile the model's compute and memory use (Sprint 3 bonus; see PROFILING.md)
   - [`src/model_lib.py`](src/model_lib.py) — features, metrics and run tags shared by the training scripts
   - [`src/make-report.sh`](src/make-report.sh) — build MILESTONE3.docx from MILESTONE3.md
   - [`src/logs.py`](src/logs.py) — shared logging helper, imported by the scripts above
@@ -56,5 +57,6 @@ One per milestone, documenting what each pipeline stage does and how to run it:
 - [MILESTONE1.md](MILESTONE1.md) — Data source, task, splits, and storage
 - [MILESTONE2.md](MILESTONE2.md) — Data analysis and data pipeline
 - [MILESTONE3.md](MILESTONE3.md) — ML pipeline, MLOps, and first models. The Word version is built with `src/make-report.sh`
+- [PROFILING.md](PROFILING.md) — Sprint 3 bonus: compute and memory profile of the Milestone 3 model
 - MILESTONE4.md — Scalable inference and continued deployment *(not yet written)*
 
