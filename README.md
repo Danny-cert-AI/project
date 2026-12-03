@@ -38,6 +38,7 @@ Deactivate with `deactivate` when done. `.venv/` is gitignored.
   - [`src/09-a-fetch.py`](src/09-a-fetch.py) — download the Parquet shards, check their MD5 and write the data manifest
   - [`src/09-b-train.py`](src/09-b-train.py) — train and compare models, track them in MLflow, register the chosen model
   - [`src/09-c-compute.py`](src/09-c-compute.py) — measure training time against threads and rows
+  - [`src/10-evaluate.py`](src/10-evaluate.py) — score the registered model on test once, then error analysis on validate
   - [`src/model_lib.py`](src/model_lib.py) — features, metrics and run tags shared by the training scripts
   - [`src/make-report.sh`](src/make-report.sh) — build MILESTONE3.docx from MILESTONE3.md
   - [`src/logs.py`](src/logs.py) — shared logging helper, imported by the scripts above

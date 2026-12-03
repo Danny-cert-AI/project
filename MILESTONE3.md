@@ -90,7 +90,8 @@ Experiments are tracked with **MLflow 3.18.0**, using a local SQLite store (`mlf
 in the experiment `dublinbikes-empty-t30`.
 
 - **One run per model**, with one nested child run per configuration for the logistic regression grid
-  and the 40 LightGBM trials (51 runs in total: 3 baselines, 5 for logistic regression, 41 for LightGBM, 1 MLP and the final refit).
+  and the 40 LightGBM trials (51 training runs: 3 baselines, 5 for logistic regression, 41 for LightGBM, 1 MLP and the final refit),
+  plus one `test_evaluation` run that records the single test score.
 - **Logged on each run:** model type, hyperparameters, number of training rows, number of boosting
   rounds; validate average precision, ROC-AUC, log loss, Brier score, F1, precision, recall and the F1
   threshold; fit and prediction time.
@@ -104,11 +105,13 @@ in the experiment `dublinbikes-empty-t30`.
   feature importance plot and the final LightGBM model.
 - **Model registry:** the final model is registered as `dublinbikes-empty-t30` and given the alias
   `candidate`. The model version is tagged with its F1 threshold, data version, git commit and validate
-  average precision. Milestone 4's inference service will load the model by this alias.
+  average precision. After the test evaluation (section 5) it also received the alias `champion` and a
+  `test_average_precision` tag. Milestone 4's inference service will load the model by the `champion`
+  alias, so a retrained model can replace it by moving the alias, and moving it back restores the old one.
 
 ![MLflow: the training runs with validate metrics and data version (51 runs; searches collapsed)](images/m3/mlflow_runs.png)
 
-![MLflow model registry: version 1 with alias candidate and its tags](images/m3/mlflow_registry.png)
+![MLflow model registry: version 1 with alias candidate and its tags (captured before the test evaluation added the champion alias)](images/m3/mlflow_registry.png)
 
 Because the MLflow store is local, the results are also exported to the repository:
 `results/model_comparison.csv`, `results/lr_grid.csv`, `results/lgbm_optuna_trials.csv`,
@@ -171,6 +174,28 @@ precision (the selection metric), log loss and F1, it trains in under 4 minutes,
 microseconds per reading), which is fast enough for the inference service in Milestone 4. It is
 registered in MLflow as `dublinbikes-empty-t30` version 1 with alias `candidate`, with decision
 threshold 0.414 (the F1-best threshold on validate).
+
+**Test result** (April to June 2026, 1,521,858 readings, 10.11% empty at t+30). After the model and its
+threshold were fixed, the test split was scored once by `src/10-evaluate.py`, which loads the model from
+the MLflow registry. `results/test_scores.json` records the result, and the script refuses to score test
+again while that file exists. The 95% intervals come from 200 bootstrap resamples of the 91 test days
+(whole days are resampled, because readings on the same day are not independent).
+
+| Model | Average precision (95% interval) | Log loss | F1 | Precision | Recall |
+|---------------------|----------------------------|----------|----------|-----------|----------|
+| LightGBM | **0.8659** (0.8608 to 0.8718) | **0.1035** | **0.7760** | 0.7726 | 0.7794 |
+| Lookup baseline | 0.6908 (0.6826 to 0.6995) | 0.1333 | 0.7608 | 0.7630 | 0.7586 |
+| "Empty now" baseline | 0.6032 (0.5937 to 0.6136) | 0.7777 | 0.7608 | 0.7630 | 0.7586 |
+
+The thresholds are those chosen on validate (0.414 for LightGBM), not re-tuned on test.
+
+- LightGBM's test average precision is 0.017 lower than on validate (0.8659 against 0.8828). Part of this is
+  expected, because validate was used for early stopping and for choosing the model; the baselines also
+  score lower on test (lookup 0.6908 against 0.7130), so part of it is the test period being harder.
+- The gap over the lookup baseline holds: the 95% interval for the difference in average precision is
+  0.170 to 0.180, which excludes zero. Following the rule set before scoring test (promote only if the
+  interval for the difference excludes zero), version 1 was given the MLflow alias `champion`.
+- At the fixed threshold, the F1 gain is again small (0.776 against 0.761), as on validate.
 
 ## 6. Compute architecture
 
@@ -241,6 +266,7 @@ export GOOGLE_APPLICATION_CREDENTIALS=~/.config/setu-gcp/setu-dhi-03-admin.json
 ./src/09-a-fetch.py        # download and verify the Parquet shards
 ./src/09-b-train.py        # all models, about 30 minutes on an Apple M2
 ./src/09-c-compute.py      # timing measurements for section 6
+./src/10-evaluate.py       # test score (once) and error analysis
 mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 ```
 
@@ -250,7 +276,73 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 
 ## 9. Error analysis and model weaknesses
 
-*To be completed in step 3.*
+The analysis uses the validate predictions of the selected model at its threshold of 0.414
+(`src/10-evaluate.py`; tables in `results/error_*.csv`). It uses validate rather than test, so that what is
+learned here can guide the next iteration without having looked at the test errors.
+
+**1. The model fails when a station changes state.** Each validate reading falls into one of four cases,
+depending on whether the station is empty now and whether it is empty 30 minutes later:
+
+| What happens in the next 30 minutes | Readings | Wrong predictions | Share wrong |
+|------------------------|------------|------------|----------|
+| Stays empty | 88,148 | 2,804 | 3.2% |
+| Becomes empty | 24,753 | 20,763 | 83.9% |
+| Is refilled (empty now, not empty later) | 24,186 | 18,216 | 75.3% |
+| Stays non-empty | 1,123,153 | 4,451 | 0.4% |
+
+The two changes of state account for 38,979 of the 46,234 wrong predictions (84%). The model catches only
+16% of stations that are about to become empty, and for 75% of empty stations that are about to be
+refilled it predicts they will stay empty. In effect the model has learned an improved version of "the
+station will stay as it is", which matches the feature importance in section 5 (the current bike count
+carries 58% of the gain). Refills are especially hard: many are probably the operator moving bikes by
+van, which nothing in the data records.
+
+**2. Errors peak at commuting times.** On weekdays, recall is 0.993 on average between midnight and
+04:00, but falls to 0.556 at 07:00 and to its lowest, 0.548, at 16:00. At weekends the lowest recall is
+0.670, also at 16:00. Rush hours are when stations empty and fill fastest, so they are when the "stays as
+it is" pattern breaks most often.
+
+![Errors by hour of day and by what happens in the next 30 minutes](images/m3/error_hour_transition.png)
+
+**3. Few bikes left is the hardest situation.** Of the 147,557 readings with 1 or 2 bikes, 13.4% are empty
+30 minutes later, and the model catches only 17% of them (recall 0.170). These are the readings a rider
+cares about most.
+
+**4. Confidently wrong predictions.** 895 readings were given a probability of at least 0.9 but the
+station was not empty 30 minutes later; every one of them was empty at the time of the prediction, so
+all are refills. 4,689 readings were given a probability of at most 0.1 but the station did become empty;
+they had a median of 3 bikes at the time, and the most common hours were 08:00 (412), 17:00 (405) and
+16:00 (336).
+
+**5. Station differences.** The stations most often empty, which the Milestone 2 EDA highlighted, are
+predicted well: station 61 (40.1% of readings empty) has recall 0.91 and station 79 (35.4%) has 0.94,
+because a station that stays empty is easy to predict. The highest error rates are at stations 111, 2, 6,
+39 and 15 (10% to 14% of readings wrong), which are empty 13% to 19% of the time and change state often.
+Station 39 has the lowest recall of these (0.37). At the other end, 26 of the 114 stations have recall
+below 0.5; they are rarely empty (median 2.9% of readings), so the model seldom predicts empty there.
+
+**6. Missing readings.** 15,842 validate readings (1.3%) lack at least one of the lags from 5 to 60
+minutes, because the station did not report in that window. Average precision on these is 0.786 against
+0.883 on the rest, so the model is less reliable straight after a reporting gap.
+
+**7. The probabilities are well calibrated.** In ten probability bands, the observed share of empty
+stations is within 0.03 of the mean predicted probability. Between 0.5 and 0.9 the model slightly
+under-predicts (for example, 0.851 predicted against 0.877 observed). The probabilities can therefore be
+shown to users directly, for example "70% chance this station is empty in 30 minutes".
+
+![Recall by station, and calibration](images/m3/error_station_calibration.png)
+
+**Possible improvements**, in the order I would try them:
+
+1. Add features that describe the rate of change: bikes taken and returned in the last 5, 10 and 15
+   minutes, and the time since the station was last empty or full. These target the "becomes empty" errors.
+2. Add the state of neighbouring stations, since riders who find one station empty move to the next.
+3. Add weather (rain reduces cycling) and, if available, the operator's rebalancing records, which would
+   explain refills.
+4. Use different thresholds by time of day, since the cost of a missed empty station is highest at rush
+   hour.
+5. Model the bike count (the regression target from Milestone 2), so the service can show "about 2 bikes"
+   rather than only "empty or not".
 
 ## 10. Use of generative AI
 

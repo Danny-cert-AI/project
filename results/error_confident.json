@@ -1,0 +1,25 @@
+{
+ "confident_false_positives": 895,
+ "confident_false_negatives": 4689,
+ "fp_bikes_now_zero_share": 1.0,
+ "fn_bikes_now_median": 3.0,
+ "fn_top_hours": {
+  "8": 412,
+  "17": 405,
+  "16": 336
+ },
+ "fn_top_stations": {
+  "39": 113,
+  "101": 83,
+  "41": 83,
+  "68": 83,
+  "31": 81
+ },
+ "fp_top_stations": {
+  "104": 86,
+  "79": 72,
+  "20": 51,
+  "89": 51,
+  "55": 46
+ }
+}
