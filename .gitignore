@@ -1,0 +1,41 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Secrets
+.env
+
+# Data: raw and processed data live in Cloud Storage and BigQuery, not in git
+data/
+datasets/raw/
+*.parquet
+*.csv
+*.pkl
+*.joblib
+*.db
+*.sqlite3
+
+# Experiment results exported for the report are committed
+!results/*.csv
+
+# Models and MLflow tracking store (exported to results/ for the report)
+models/
+artifacts/
+mlruns/
+mlartifacts/
+
+# Logs written by the pipeline scripts
+logs/
+*.log
+
+# Documents and local tooling
+docs/
+*.pdf
+.claude/
+.DS_Store
+.idea/
+.vscode/

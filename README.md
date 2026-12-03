@@ -13,6 +13,11 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+On macOS, LightGBM also needs the OpenMP runtime: `brew install libomp`.
+
+`requirements.txt` lists the direct dependencies; `requirements.lock` pins every package
+(generated with `pip freeze` on Python 3.14.10).
+
 Activate the venv (`source .venv/bin/activate`) before running any script.
 Deactivate with `deactivate` when done. `.venv/` is gitignored.
 
@@ -41,6 +46,6 @@ One per milestone, documenting what each pipeline stage does and how to run it:
 
 - [MILESTONE1.md](MILESTONE1.md) — Data source, task, splits, and storage
 - [MILESTONE2.md](MILESTONE2.md) — Data analysis and data pipeline
-- MILESTONE3.md — ML pipeline, MLOps, and first models *(not yet written)*
+- [MILESTONE3.md](MILESTONE3.md) — ML pipeline, MLOps, and first models. The Word version is built with `src/make-report.sh`
 - MILESTONE4.md — Scalable inference and continued deployment *(not yet written)*
 
