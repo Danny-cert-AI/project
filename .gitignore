@@ -21,6 +21,7 @@ datasets/raw/
 
 # Experiment results exported for the report are committed
 !results/*.csv
+!results/*/*.csv
 
 # Models and MLflow tracking store (exported to results/ for the report)
 models/
