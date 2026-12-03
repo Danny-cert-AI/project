@@ -84,6 +84,8 @@ informative features are the better route to improvement (section 9).
 
 ![LightGBM search: validate average precision per Optuna trial](images/m3/optuna_history.png)
 
+![The 40 trials in MLflow's run comparison: three of the six settings against validate average precision (0.8769 to 0.8802)](images/m3/mlflow_optuna_trials.png)
+
 ## 4. MLOps and experiment tracking
 
 Experiments are tracked with **MLflow 3.18.0**, using a local SQLite store (`mlflow.db`, not committed)
@@ -111,7 +113,7 @@ in the experiment `dublinbikes-empty-t30`.
 
 ![MLflow: the training runs with validate metrics and data version (51 runs; searches collapsed)](images/m3/mlflow_runs.png)
 
-![MLflow model registry: version 1 with alias candidate and its tags (captured before the test evaluation added the champion alias)](images/m3/mlflow_registry.png)
+![MLflow model registry: version 1 with aliases candidate and champion and its tags](images/m3/mlflow_registry.png)
 
 Because the MLflow store is local, the results are also exported to the repository:
 `results/model_comparison.csv`, `results/lr_grid.csv`, `results/lgbm_optuna_trials.csv`,
@@ -272,7 +274,20 @@ mlflow ui --backend-store-uri sqlite:///mlflow.db   # browse the runs
 
 ## 8. Model card
 
-*To be completed in step 4.*
+The full card is `MODEL_CARD.md` in the repository. Short version:
+
+| Field | Value |
+|------------------------|------------------------------------------------------------------------|
+| Model | `dublinbikes-empty-t30` version 1 (MLflow aliases `candidate` and `champion`): LightGBM, 1,201 rounds, threshold 0.414 |
+| Task | Probability that a Dublin Bikes station has zero bikes 30 minutes after a reading |
+| Intended users | Riders choosing a station; the operator planning where to move bikes. Academic project |
+| Training data | data.gov.ie Dublin Bikes history (CC-BY 4.0); train 2 May 2024 to 31 December 2025, 9,330,011 readings, 115 stations; data version `e57992970881` |
+| Features | 27: current reading, 9 lags, rolling means and standard deviations, calendar, station and location, occupancy, 30-minute change |
+| Evaluation | Average precision (selection metric), log loss, ROC-AUC, F1; validate for choices, test scored once |
+| Test result (April to June 2026) | Average precision 0.866 (95% interval 0.861 to 0.872), F1 0.776, precision 0.773, recall 0.779; lookup baseline 0.691 |
+| Known limitations | Misses most stations about to become empty (recall 16%) and most refills; weaker at rush hour, at rarely-empty stations and after reporting gaps |
+| Ethics | No personal data; show the probability rather than a yes or no; lower recall at rarely-empty stations could bias rebalancing |
+| Version | Code commit `b2e3ae4`, trained 3 December 2026 on an Apple M2 CPU in 226 seconds |
 
 ## 9. Error analysis and model weaknesses
 
@@ -346,4 +361,28 @@ shown to users directly, for example "70% chance this station is empty in 30 min
 
 ## 10. Use of generative AI
 
-*To be completed in step 4.*
+**Tool:** Claude Code (Anthropic), using the Claude Opus 5.5 model.
+
+**What it was used for:**
+
+- Reading the course material and two example Milestone 3 reports, and mapping the rubric onto this
+  project.
+- Writing the code for this milestone: `src/09-a-fetch.py`, `src/09-b-train.py`, `src/09-c-compute.py`,
+  `src/10-evaluate.py`, `src/model_lib.py`, `src/make-report.sh` and `config/train.yaml`.
+- Running the scripts, reading their logs, and drafting the text of this report, `MODEL_CARD.md` and the
+  README changes, including the tables and plots.
+- Fixing the setup problems found along the way (the missing `.gitignore`, LightGBM's OpenMP dependency,
+  the two errors in MILESTONE2.md).
+
+**How the output was checked:**
+
+- The lag features were checked for leakage before the results were trusted: every lag window in
+  `src/04-features.py` ends before the current reading, and only the target looks forward.
+- Every number in this report was compared with the script logs, the files in `results/` or the MLflow
+  store. Several draft errors were found and corrected this way (a feature count, a run count, a
+  precision-recall figure read from a plot, and one unsupported claim, which was removed).
+- The unexpected result that 8 threads is slower than 4 was repeated three times before being reported.
+- The test split was scored once, by a script that refuses to score it again.
+
+I decided the scope and order of the work, and I am responsible for the submitted code, results and
+report.
