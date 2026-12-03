@@ -44,7 +44,7 @@ data analysis.
 ## Data description
 
 - **Unit of analysis**: one row = one station's reading at one timestamp (station_id × last_reported).
-- **Records**: 15,149,940 raw rows, after cleaning 12,112,109.
+- **Records**: 15,149,940 raw rows; 14,377,748 after cleaning; 12,112,109 after feature extraction and splitting.
 
   | Split | Rows | Share |
   |---|---|---|
@@ -111,8 +111,8 @@ README). Nothing in the per-run path requires a manual step.
 
 ## Implementation
 
-All scripts below ran successfully against the full dataset (not a sample) in this milestone; output logs
-are committed under `logs/` for every stage. Re-running `08-eda.py` end-to-end:
+All scripts below ran successfully against the full dataset (not a sample) in this milestone. Each stage
+writes its log to `logs/`, which is not committed; the relevant output is quoted in MILESTONE1.md and below. Re-running `08-eda.py` end-to-end:
 
 ```sh
 $ export GOOGLE_APPLICATION_CREDENTIALS=~/.config/setu-gcp/setu-dhi-03-admin.json

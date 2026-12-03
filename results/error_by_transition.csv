@@ -1,0 +1,5 @@
+transition,rows,empty_rate,average_precision,precision,recall,false_positives,false_negatives,error_rate
+becomes empty,24753.0000,1.0000,,1.0000,0.1612,0.0000,20763.0000,0.8388
+refilled,24186.0000,0.0000,,0.0000,0.0000,18216.0000,0.0000,0.7532
+stays empty,88148.0000,1.0000,,1.0000,0.9682,0.0000,2804.0000,0.0318
+stays non-empty,1123153.0000,0.0000,,0.0000,0.0000,4451.0000,0.0000,0.0040

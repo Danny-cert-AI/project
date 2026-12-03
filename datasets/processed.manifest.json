@@ -1,0 +1,158 @@
+[
+ {
+  "name": "processed/split=test/year_month=2026-04/part-000000000000.parquet",
+  "bytes": 10796232,
+  "md5": "4AiG+/zkNq07i9RrA8lqdw==",
+  "generation": 1796227379665927
+ },
+ {
+  "name": "processed/split=test/year_month=2026-05/part-000000000000.parquet",
+  "bytes": 11096219,
+  "md5": "zZ0lUe3dcrHw8Y0yXt/bgw==",
+  "generation": 1796227379966209
+ },
+ {
+  "name": "processed/split=test/year_month=2026-06/part-000000000000.parquet",
+  "bytes": 10430805,
+  "md5": "bb+13WBzdwkRkK0mrYv+fQ==",
+  "generation": 1796227379648845
+ },
+ {
+  "name": "processed/split=train/year_month=2024-05/part-000000000000.parquet",
+  "bytes": 10132962,
+  "md5": "O0zgizudDC2ZdyfzlgTtWw==",
+  "generation": 1796227379945055
+ },
+ {
+  "name": "processed/split=train/year_month=2024-06/part-000000000000.parquet",
+  "bytes": 10205607,
+  "md5": "hJcBY5xiLIIzPq9r0OUtsQ==",
+  "generation": 1796227379931521
+ },
+ {
+  "name": "processed/split=train/year_month=2024-07/part-000000000000.parquet",
+  "bytes": 11017479,
+  "md5": "XBQHccwpOqrkrxeMn1ED7g==",
+  "generation": 1796227379915782
+ },
+ {
+  "name": "processed/split=train/year_month=2024-08/part-000000000000.parquet",
+  "bytes": 10867274,
+  "md5": "YI6WoGLOLCEqA9ertbKyhw==",
+  "generation": 1796227379670317
+ },
+ {
+  "name": "processed/split=train/year_month=2024-09/part-000000000000.parquet",
+  "bytes": 998072,
+  "md5": "fo0ReIrkavA9QK7DWmCg7A==",
+  "generation": 1796227379912094
+ },
+ {
+  "name": "processed/split=train/year_month=2024-10/part-000000000000.parquet",
+  "bytes": 10912678,
+  "md5": "HT+3ShbEjUgDD2E4cqytwA==",
+  "generation": 1796227379896790
+ },
+ {
+  "name": "processed/split=train/year_month=2024-11/part-000000000000.parquet",
+  "bytes": 10301108,
+  "md5": "GgDX1H+HccV7LSgGUbLfJA==",
+  "generation": 1796227379982016
+ },
+ {
+  "name": "processed/split=train/year_month=2024-12/part-000000000000.parquet",
+  "bytes": 9486618,
+  "md5": "hZDaoNeMyYP5uA2i5CJJBg==",
+  "generation": 1796227379948860
+ },
+ {
+  "name": "processed/split=train/year_month=2025-01/part-000000000000.parquet",
+  "bytes": 9486831,
+  "md5": "vV4n+jgigzS65i5smm0SWQ==",
+  "generation": 1796227379902969
+ },
+ {
+  "name": "processed/split=train/year_month=2025-02/part-000000000000.parquet",
+  "bytes": 8850201,
+  "md5": "TmC539/iwnPl5sN35LjwBw==",
+  "generation": 1796227379900967
+ },
+ {
+  "name": "processed/split=train/year_month=2025-03/part-000000000000.parquet",
+  "bytes": 10521229,
+  "md5": "Aj25xrBRmsXeeSyefVmZYA==",
+  "generation": 1796227379951025
+ },
+ {
+  "name": "processed/split=train/year_month=2025-04/part-000000000000.parquet",
+  "bytes": 10487491,
+  "md5": "I8fvKzLwM1KiYVWcqehjrg==",
+  "generation": 1796227379668390
+ },
+ {
+  "name": "processed/split=train/year_month=2025-05/part-000000000000.parquet",
+  "bytes": 11112119,
+  "md5": "KXbg7KhYVSTURfjfpzTbGg==",
+  "generation": 1796227379935513
+ },
+ {
+  "name": "processed/split=train/year_month=2025-06/part-000000000000.parquet",
+  "bytes": 10379691,
+  "md5": "eL4uzTAEFKQDWuEghTqKGA==",
+  "generation": 1796227379889019
+ },
+ {
+  "name": "processed/split=train/year_month=2025-07/part-000000000000.parquet",
+  "bytes": 10561323,
+  "md5": "eE3AdZ+YedXNSCWZBpMczg==",
+  "generation": 1796227379948444
+ },
+ {
+  "name": "processed/split=train/year_month=2025-08/part-000000000000.parquet",
+  "bytes": 11122775,
+  "md5": "iJnkloy5Zc4lWcUrVpljMg==",
+  "generation": 1796227379938196
+ },
+ {
+  "name": "processed/split=train/year_month=2025-09/part-000000000000.parquet",
+  "bytes": 10838281,
+  "md5": "aD7un/Xj1MMet4Ozh0B4SQ==",
+  "generation": 1796227379939980
+ },
+ {
+  "name": "processed/split=train/year_month=2025-10/part-000000000000.parquet",
+  "bytes": 10989643,
+  "md5": "Oux/NNbcd6jX3E85l2a7Nw==",
+  "generation": 1796227379943671
+ },
+ {
+  "name": "processed/split=train/year_month=2025-11/part-000000000000.parquet",
+  "bytes": 10245940,
+  "md5": "+bL2okQQkxFYd/5uZcZKCQ==",
+  "generation": 1796227379914727
+ },
+ {
+  "name": "processed/split=train/year_month=2025-12/part-000000000000.parquet",
+  "bytes": 9895855,
+  "md5": "BSItO4NhKjcKp+S6YS/9eg==",
+  "generation": 1796227379925399
+ },
+ {
+  "name": "processed/split=validate/year_month=2026-01/part-000000000000.parquet",
+  "bytes": 7089085,
+  "md5": "YbI71/k5KX2LtPfYmGN8VA==",
+  "generation": 1796227379903094
+ },
+ {
+  "name": "processed/split=validate/year_month=2026-02/part-000000000000.parquet",
+  "bytes": 7093429,
+  "md5": "bt2YjLmprYgA13DEkBrNIw==",
+  "generation": 1796227379906860
+ },
+ {
+  "name": "processed/split=validate/year_month=2026-03/part-000000000000.parquet",
+  "bytes": 10497782,
+  "md5": "lCDglNHyHdFBUusjYJUNKw==",
+  "generation": 1796227379883427
+ }
+]
