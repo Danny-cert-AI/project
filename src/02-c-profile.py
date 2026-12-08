@@ -19,13 +19,11 @@ EXPECTED_FIRST_MONTH = "2024-05-01"
 EXPECTED_LAST_MONTH = "2026-06-01"
 GAP_MINUTES = 15  
 
-# per-station minutes since the previous reading
 GAPS = f"""WITH g AS (
   SELECT station_id, last_reported,
          TIMESTAMP_DIFF(last_reported, LAG(last_reported) OVER (PARTITION BY station_id ORDER BY last_reported), MINUTE) AS gap
   FROM {TABLE})"""
 
-# (check name, SQL returning one row of counts, SQL returning example rows or None)
 CHECKS = [
     ("null_values",
      f"""SELECT COUNTIF(last_reported IS NULL) AS null_ts,
@@ -50,7 +48,6 @@ CHECKS = [
      f"""SELECT COUNT(*) AS missing_months, STRING_AGG(FORMAT_DATE('%Y-%m', m)) AS which
          FROM UNNEST(GENERATE_DATE_ARRAY(DATE '{EXPECTED_FIRST_MONTH}', DATE '{EXPECTED_LAST_MONTH}', INTERVAL 1 MONTH)) AS m
          WHERE m NOT IN (SELECT DISTINCT DATE_TRUNC(DATE(last_reported), MONTH) FROM {TABLE})""", None),
-    # a month can be present but mostly empty, so check every day between the first and last reading (UTC)
     ("missing_days",
      f"""WITH days AS (SELECT DISTINCT DATE(last_reported) AS d FROM {TABLE})
          SELECT COUNT(*) AS missing_days, STRING_AGG(FORMAT_DATE('%Y-%m-%d', d) ORDER BY d) AS which
@@ -93,12 +90,11 @@ def main():
             log.error("%s: query failed: %s: %s", name, type(exc).__name__, exc)
             continue
         log.info("%s: %s", name, result)
-        # every numeric count except summary statistics is a problem count when non-zero
         problems = {k: v for k, v in result.items()
                     if isinstance(v, int) and v and not k.startswith(("median", "longest"))}
         if problems:
             examples = [{k: str(v) for k, v in r.items()} for r in rows(client, example_sql)] if example_sql else []
-            details = {k: v for k, v in result.items() if isinstance(v, str)}  # for example the list of missing dates
+            details = {k: v for k, v in result.items() if isinstance(v, str)}
             logs.log_failure(NAME, check=name, counts=problems, examples=examples, details=details, share_of_rows=
                              {k: round(v / total, 4) for k, v in problems.items()})
 

@@ -1,0 +1,38 @@
+seed: 42
+target: empty_t_plus_30
+
+mlflow:
+  tracking_uri: sqlite:///mlflow.db
+  experiment: dublinbikes-empty-t30
+  compute_experiment: dublinbikes-compute
+  registered_model: dublinbikes-empty-t30
+
+tuning_sample_rows: 1000000
+mlp_sample_rows: 500000
+
+logistic_regression:
+  C: [0.01, 0.1, 1.0, 10.0]
+  max_iter: 300
+
+lightgbm:
+  trials: 40
+  max_rounds: 2000
+  early_stopping_rounds: 50
+  search:
+    learning_rate: [0.02, 0.3]
+    num_leaves: [15, 255]
+    min_child_samples: [20, 1000]
+    feature_fraction: [0.5, 1.0]
+    bagging_fraction: [0.5, 1.0]
+    lambda_l2: [0.001, 10.0]
+
+mlp:
+  hidden_layer_sizes: [64, 32]
+  alpha: 0.0001
+  batch_size: 1024
+  max_iter: 30
+
+compute:
+  rounds: 300
+  threads: [1, 2, 4, 8]
+  sample_rows: [250000, 1000000, 4000000, 9330011]

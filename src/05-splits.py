@@ -22,7 +22,7 @@ LOCATION = "europe-west1"
 FEATURES = f"`{PROJECT}.dublinbikes.station_status_features`"
 SPLIT = f"`{PROJECT}.dublinbikes.station_status_split`"
 
-HORIZON_MINUTES = 30  # must match 04-features.py
+HORIZON_MINUTES = 30
 VALIDATE_START = "2026-01-01"
 TEST_START = "2026-04-01"
 

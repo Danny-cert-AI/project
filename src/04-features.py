@@ -27,9 +27,9 @@ FEATURES = f"`{PROJECT}.dublinbikes.station_status_features`"
 
 HORIZON_MINUTES = 30
 LAG_MINUTES = [5, 10, 15, 30, 60, 180, 360, 720, 1440]
-LAG_LOOKBACK_MINUTES = 10  # how much older than t-k a lag reading may be
+LAG_LOOKBACK_MINUTES = 10
 ROLLING_MINUTES = [60, 360]
-CITY_CENTRE = (-6.2591, 53.3473)  # O'Connell Bridge, (lon, lat)
+CITY_CENTRE = (-6.2591, 53.3473)
 HOLIDAYS = sorted(holidays.Ireland(years=range(2024, 2027)))
 
 LAG_COLUMNS = [f"bikes_t_minus_{m}" for m in LAG_MINUTES]
@@ -58,7 +58,7 @@ WITH f AS (
 SELECT * EXCEPT (local_time),
        bikes_t_plus_{HORIZON_MINUTES} = 0 AS empty_t_plus_{HORIZON_MINUTES},
        EXTRACT(HOUR FROM local_time) AS hour,
-       EXTRACT(DAYOFWEEK FROM local_time) AS day_of_week,  -- 1 = Sunday
+       EXTRACT(DAYOFWEEK FROM local_time) AS day_of_week,
        EXTRACT(DAYOFWEEK FROM local_time) IN (1, 7) AS is_weekend,
        EXTRACT(MONTH FROM local_time) AS month,
        DATE(local_time) IN ({HOLIDAY_DATES}) AS is_public_holiday,
