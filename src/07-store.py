@@ -32,7 +32,7 @@ MANIFEST = logs.LOG_DIR / "06-shard.manifest.json"
 EXPORT = """EXPORT DATA OPTIONS (uri = '{uri}', format = 'PARQUET', overwrite = true) AS
 SELECT * EXCEPT (split) FROM {table}
 WHERE split = '{split}' AND FORMAT_TIMESTAMP('%Y-%m', last_reported) = '{year_month}'
-ORDER BY station_id, last_reported"""  # sorting makes BigQuery write one file instead of dozens of empty ones
+ORDER BY station_id, last_reported"""
 
 READ_BACK = f"""CREATE OR REPLACE EXTERNAL TABLE {STORED}
 WITH PARTITION COLUMNS (split STRING, year_month STRING)
@@ -53,7 +53,6 @@ def main():
     failed = 0
     for n, s in enumerate(shards, 1):
         folder = s["uri"].rsplit("/", 1)[0]
-        # "matched no objects" on a first run is expected; leftovers are caught by the read-back check
         subprocess.run(["gcloud", "storage", "rm", "--quiet", f"{folder}/**"], capture_output=True)
         try:
             client.query(EXPORT.format(table=SPLIT, **s)).result()

@@ -18,7 +18,6 @@ IMG_DIR = Path(__file__).resolve().parent.parent / "images" / "eda"
 
 BLUE, ORANGE = "#2a6f97", "#e07a5f"
 
-# (alias, expression, percentile) -> APPROX_QUANTILES(expression, 100)[OFFSET(percentile)]
 OCCUPANCY = "SAFE_DIVIDE(num_bikes_available, capacity)"
 QUANTILES = [
     ("bikes_min", "num_bikes_available", 0), ("bikes_p05", "num_bikes_available", 5),

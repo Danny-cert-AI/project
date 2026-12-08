@@ -1,3 +1,0 @@
-missing_recent_lag,rows,empty_rate,average_precision,precision,recall,false_positives,false_negatives,error_rate
-False,1244398.0000,0.0901,0.8833,0.7980,0.7922,22493.0000,23306.0000,0.0368
-True,15842.0000,0.0468,0.7855,0.7339,0.6478,174.0000,261.0000,0.0275

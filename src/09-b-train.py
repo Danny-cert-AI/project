@@ -81,8 +81,6 @@ class Trainer:
         mlflow.set_tracking_uri(cfg["mlflow"]["tracking_uri"])
         mlflow.set_experiment(cfg["mlflow"]["experiment"])
 
-    # ---- bookkeeping -------------------------------------------------------------------------
-
     def record(self, name, family, p, fit_s, predict_s, train_rows, params):
         s = ml.score(self.y_va, p)
         s.update({"family": family, "fit_seconds": fit_s, "predict_seconds": predict_s,
@@ -99,8 +97,6 @@ class Trainer:
         mlflow.set_tags(self.tags)
         mlflow.log_params({k: v for k, v in params.items()})
         mlflow.log_metrics({f"val_{k}": v for k, v in s.items() if isinstance(v, (int, float))})
-
-    # ---- stages ------------------------------------------------------------------------------
 
     def baselines(self):
         y, val = self.y_tr, self.val
@@ -262,8 +258,6 @@ class Trainer:
                          "git_commit": self.tags["git_commit"], "val_average_precision": s["average_precision"]}.items():
                 client.set_model_version_tag(name, version, k, str(v))
             self.log.info("registered %s version %s (run %s) with alias candidate", name, version, run.info.run_id)
-
-    # ---- outputs -----------------------------------------------------------------------------
 
     def plot_search(self, df):
         ml.IMAGES.mkdir(parents=True, exist_ok=True)

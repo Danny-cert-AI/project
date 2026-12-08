@@ -1,6 +1,4 @@
 #!/bin/sh
-# Build MILESTONE3.docx from MILESTONE3.md. Run from the project root.
-# Page size (A4) and margins come from report/reference.docx.
 set -eu
 
 pandoc MILESTONE3.md \
